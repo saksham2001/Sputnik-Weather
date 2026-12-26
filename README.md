@@ -19,7 +19,7 @@ Pages rotate every three minutes. Air appears once the sensor calibrates. Hold t
 
 [STEP](enclosure/sputnik-weather.step) · [Six printable STLs](enclosure/) · [Side](renders/side.webp) · [Rear](renders/rear.webp) · [Exploded view](renders/exploded.webp) · [Pinout](https://github.com/saksham2001/Sputnik/blob/main/pcb/docs/pinout.md)
 
-54 × 62 × 73 mm, tilted back 12°. The 9.6 mm upright takes a **headerless module up to 6.2 mm thick** including soldered leads. Fit checked in CAD only.
+48 × 51 × 68 mm overall, with a 12° screen tilt. The base and upright are both 9.6 mm thick. The display without headers must be **6.2 mm or thinner**, including soldered leads. Fit checked in CAD only.
 
 ![Sputnik on its tray, vented deck and display](renders/assembly.webp)
 
@@ -27,12 +27,12 @@ Pages rotate every three minutes. Air appears once the sensor calibrates. Hold t
 |---|---|---|---|---|---|---|
 | Sputnik | 3V4 | GND | SDA | SCL | RST | DC |
 
-1. Print one of each part in tough resin. Use optically clear resin for the lens. Tap the 1.65 mm pilots M2.
-2. Mount Sputnik with USB facing back (two M2×4). For Wi-Fi, stick a 2.4 GHz U.FL antenna (up to 30 × 8 mm) inside the front wall, left of the light.
-3. Fasten the upright from below (two M2×6). Remove both display headers and solder six leads (≤0.55 mm including insulation). Facing the screen, thread power and I²C down the right slot, RST and BUSY down the left.
-4. Seat the module with its flex cable at the bottom. Use 0.2 mm double-sided tape on the inactive glass edges and bezel ledges.
-5. Polish the light guide. Slide the round tip into the front hole and align the 45° face over D1. Attach the flat top to the deck with two small tabs of 0.2 mm tape. Keep the angled face bare and pass the wires underneath.
-6. [Solder to Sputnik](renders/wiring.webp) using the LCD RST pad beside DC. Drop the button into the inverted deck and close the tray (four M2×6). Use a slim, straight USB-C plug.
+1. Print one of each part in tough resin. Use optically clear resin for the light guide. Tap the 1.65 mm pilots M2. Fasten the upright from inside the deck with two M2×5 pan heads.
+2. Polish the guide and insert its round tip into the front hole. Fix its flat top to the deck with two small tabs of 0.2 mm tape. Leave the 45° face bare over D1.
+3. [Wire Sputnik](renders/wiring.webp) with six fine leads (≤0.55 mm including insulation). Use the LCD RST pad beside DC. Facing the screen, route power and I²C under the guide and up the right slot. Route RST and BUSY up the left.
+4. For Wi-Fi, connect a [Taoglas FXP75 U.FL antenna](https://www.taoglas.com/datasheets/FXP75.07.0045B.pdf). Loop the 45 mm cable along the left side and stick the antenna inside the front wall.
+5. Invert the deck, drop in the button and seat Sputnik with USB-C facing back. Close the tray with four M2×8 countersunk screws (90°, 3.8–4 mm heads). Two pass through the PCB. Check that the button moves freely.
+6. Remove both Waveshare headers and solder the leads. Test with a slim, straight USB-C plug. Seat the display with the flex at the bottom and use 0.2 mm double-sided tape on the inactive glass edges and bezel ledges.
 
 ## Firmware
 
