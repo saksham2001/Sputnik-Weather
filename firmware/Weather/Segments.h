@@ -8,20 +8,24 @@ using Frame = std::array<uint8_t, 16>;
 
 namespace segments {
 
-// Each numeral has five strokes per side and three horizontal strokes.
-// The top and bottom small digits live at offsets 11 and 9 respectively.
+// Five strokes per side and three horizontal strokes. The top and bottom
+// small digits live at offsets 11 and 9 respectively.
+inline void glyph(Frame& f, int pos, uint16_t strokes) {
+    f[pos] = strokes >> 8;
+    f[pos + 1] = strokes & 0xff;
+}
+
 inline void digit(Frame& f, int pos, int n) {
     static constexpr uint16_t masks[] = {
         0xbf1f, 0x001f, 0xfd17, 0xf51f, 0x471f,
         0xf71d, 0xff1d, 0x211f, 0xff1f, 0xf71f
     };
-    f[pos] = masks[n] >> 8;
-    f[pos + 1] = masks[n] & 0xff;
+    glyph(f, pos, masks[n]);
 }
 
-inline void dash(Frame& f, int pos) {
-    f[pos] = 0x44;
-    f[pos + 1] = 0x04;
+inline void missing(Frame& f, int pos) {
+    glyph(f, pos, 0x4404);
+    glyph(f, pos + 2, 0x4404);
 }
 
 inline void largeDigits(Frame& f, int pos, int n) {
@@ -29,29 +33,38 @@ inline void largeDigits(Frame& f, int pos, int n) {
     digit(f, pos + 2, n % 10);
 }
 
-inline Frame temperature(float tempC, bool fahrenheit) {
+// Current readings have tenths. A forecast uses that digit for H or L.
+inline Frame temperature(float tempC, bool fahrenheit, uint16_t suffix = 0) {
     Frame f{};
     f[13] = fahrenheit ? 0x06 : 0x05;
-    const float tenths = std::round(fahrenheit ? tempC * 18 + 320 : tempC * 10);
-    if (!(tenths >= -999 && tenths <= 1999)) {
-        dash(f, 1);
-        dash(f, 3);
+    const int scale = suffix ? 1 : 10;
+    const float t = std::round((fahrenheit ? tempC * 1.8f + 32 : tempC) * scale);
+    if (suffix) glyph(f, 11, suffix);
+    if (!(t > -100 * scale && t < 200 * scale)) {
+        missing(f, 1);
         return f;
     }
 
     // The narrow leading 1 can also show its middle stroke as a short minus.
-    if (tenths >= 1000) f[0] = 0x1f;
-    else if (tenths <= -100) f[0] = 0x04;
-    else if (tenths < 0) dash(f, 1);
-    const int magnitude = static_cast<int>(std::abs(tenths));
-    largeDigits(f, 1, magnitude / 10);
-    f[4] |= 0x20;
-    digit(f, 11, magnitude % 10);
+    if (t >= 100 * scale) f[0] = 0x1f;
+    else if (t <= -10 * scale) f[0] = 0x04;
+    else if (t < 0) glyph(f, 1, 0x4404);
+    const int magnitude = static_cast<int>(std::abs(t));
+    largeDigits(f, 1, magnitude / scale);
+    if (!suffix) {
+        f[4] |= 0x20;
+        digit(f, 11, magnitude % 10);
+    }
     return f;
 }
 
-// Three-digit integers borrow the small digit, with the decimal point off.
-inline void whole(Frame& f, int n) {
+// Whole numbers from 100 to 500 borrow the small digit without the dot.
+inline void whole(Frame& f, float value, int limit = 500) {
+    if (!(value >= 0 && value <= limit)) {
+        missing(f, 5);
+        return;
+    }
+    int n = std::lround(value);
     if (n >= 100) {
         digit(f, 9, n % 10);
         n /= 10;
@@ -63,30 +76,38 @@ inline void whole(Frame& f, int n) {
 
 inline Frame roomFrame(float tempC, float rh, bool fahrenheit) {
     Frame f = segments::temperature(tempC, fahrenheit);
-    if (!(rh >= 0 && rh <= 100)) {
-        segments::dash(f, 5);
-        segments::dash(f, 7);
+    const int tenths = rh >= 0 && rh <= 100 ? std::lround(rh * 10) : -1;
+    if (tenths >= 0 && tenths < 1000) {
+        segments::largeDigits(f, 5, tenths / 10);
+        f[8] |= 0x20;
+        segments::digit(f, 9, tenths % 10);
     } else {
-        const int tenths = std::lround(rh * 10);
-        if (tenths == 1000) {
-            segments::whole(f, 100);
-        } else {
-            segments::largeDigits(f, 5, tenths / 10);
-            f[8] |= 0x20;
-            segments::digit(f, 9, tenths % 10);
-        }
+        segments::whole(f, rh, 100);
     }
-    f[10] |= 0x20;  // Percent also distinguishes a missing room reading.
+    f[10] |= 0x20;
+    return f;
+}
+
+inline Frame airFrame(float iaq) {
+    Frame f{};
+    segments::glyph(f, 1, 0x7f1f);  // A
+    segments::glyph(f, 3, 0x001d);  // i
+    segments::glyph(f, 11, 0x3f00); // r
+    segments::whole(f, iaq);
     return f;
 }
 
 inline Frame outdoorFrame(float tempC, float aqi, bool fahrenheit) {
     Frame f = segments::temperature(tempC, fahrenheit);
-    if (aqi >= 0 && aqi <= 500) {
-        segments::whole(f, std::lround(aqi));
-    } else {
-        segments::dash(f, 5);
-        segments::dash(f, 7);
-    }
+    segments::whole(f, aqi);
+    return f;
+}
+
+enum class Extreme : uint16_t { high = 0x5f1f, low = 0x9f10 };
+
+inline Frame forecastFrame(Extreme kind, float tempC, float precipPct, bool fahrenheit) {
+    Frame f = segments::temperature(tempC, fahrenheit, static_cast<uint16_t>(kind));
+    segments::whole(f, precipPct, 100);
+    f[10] |= 0x20;
     return f;
 }

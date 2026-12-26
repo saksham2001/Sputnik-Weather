@@ -4,8 +4,20 @@
 #include "Room.h"
 #include "Segments.h"
 
+enum class Page : uint8_t { room, air, high, low, outside };
+
+inline Frame pageFrame(Page page, const Room& room, const Outside& weather, bool fahrenheit) {
+    switch (page) {
+        case Page::air: return airFrame(room.iaq);
+        case Page::high: return forecastFrame(Extreme::high, weather.highC, weather.precipPct, fahrenheit);
+        case Page::low: return forecastFrame(Extreme::low, weather.lowC, weather.precipPct, fahrenheit);
+        case Page::outside: return outdoorFrame(weather.tempC, weather.aqi, fahrenheit);
+        default: return roomFrame(room.tempC, room.humidity, fahrenheit);
+    }
+}
+
 struct Station {
-    bool outside = false;
+    Page page = Page::room;
     bool locked = false;
     bool light = true;
 
@@ -39,8 +51,9 @@ struct Station {
         pulses = 0;
         if (!light || !std::isfinite(room.tempC)) return 0;
         if (!std::isfinite(room.iaq)) return 0x040010;  // learning
-        if (room.iaq <= 100) return 0x100002;
-        if (room.iaq <= 150) return 0x081800;
+        const long score = std::lround(room.iaq);
+        if (score <= 100) return 0x100002;
+        if (score <= 150) return 0x081800;
         return 0x001800;
     }
 
@@ -49,16 +62,25 @@ struct Station {
         return now - checked >= 180000;
     }
 
-    // The first page is local. Skip an expired feed even when pinned.
-    bool nextPage(const Room& room, const Outside& weather) {
-        const bool local = std::isfinite(room.tempC) || std::isfinite(room.humidity);
-        const bool remote = std::isfinite(weather.tempC) || std::isfinite(weather.aqi);
-        // Release an obsolete lock before starting the transfer. A hold during
-        // BUSY then applies to the incoming page.
-        if (outside ? !remote : !local) locked = false;
-        if (!remote) return false;
-        if (!local) return true;
-        return locked ? outside : (shown && !outside);
+    // Rotate through available pages only. A pin expires with its data.
+    Page nextPage(const Room& room, const Outside& weather) {
+        const bool available[] = {
+            std::isfinite(room.tempC) || std::isfinite(room.humidity),
+            std::isfinite(room.iaq),
+            std::isfinite(weather.highC),
+            std::isfinite(weather.lowC),
+            std::isfinite(weather.tempC) || std::isfinite(weather.aqi)
+        };
+        constexpr unsigned count = sizeof(available) / sizeof(available[0]);
+        const auto current = static_cast<unsigned>(page);
+        if (locked && available[current]) return page;
+        locked = false;
+        const unsigned start = shown ? current + 1 : 0;
+        for (unsigned i = 0; i < count; ++i) {
+            const auto candidate = (start + i) % count;
+            if (available[candidate]) return static_cast<Page>(candidate);
+        }
+        return Page::room;  // Dashes if all sources failed.
     }
 
     bool needsWrite(const Frame& next, uint32_t now) {
@@ -67,8 +89,8 @@ struct Station {
         return !shown || next != last || now - refreshed >= 12 * 3600000u;
     }
 
-    void displayed(const Frame& frame, bool outdoor, uint32_t now) {
-        outside = outdoor;
+    void displayed(const Frame& frame, Page next, uint32_t now) {
+        page = next;
         shown = true;
         last = frame;
         refreshed = now;

@@ -2,39 +2,41 @@
 
 A USB-C desk weather station for [Sputnik Rev B.3](https://github.com/saksham2001/Sputnik) and the [Waveshare 1.9″ segment e-paper module (22689)](https://www.waveshare.com/product/displays/e-paper/epaper-3/1.9inch-segment-e-paper-module.htm). No battery.
 
-![Room temperature of 22.6 °C and 46.8% relative humidity](renders/room.webp)
+![Front-mounted display showing a sample indoor air score of 68](renders/air.webp)
 
-**Room** shows temperature and humidity (%). **Outside** shows temperature and US AQI (whole number). With Wi-Fi, the pages alternate every three minutes. Dashes mean unavailable.
+**Air** shows the indoor air quality index (IAQ) from Sputnik’s [Bosch BME688](https://www.bosch-sensortec.com/en/products/environmental-sensors/gas-sensors/bme688). Lower is better on the 0–500 scale. The front light is blue during calibration, then green (0–100), amber (101–150) or red (151–500).
 
-The light tracks indoor air using the BME688’s gas sensor. Blue means calibrating. Green, amber and red correspond to Bosch IAQ scores of ≤100, 101–150 and >150.
+| Room | Outside | Today’s high | Today’s low |
+|:---:|:---:|:---:|:---:|
+| ![22.6 °C, 46.8% humidity](renders/room.webp) | ![18.3 °C, US AQI 127](renders/outside.webp) | ![27 °C high, 65% peak precipitation probability](renders/high.webp) | ![14 °C low, 65% peak precipitation probability](renders/low.webp) |
+| 46.8% humidity | US AQI 127 | 27 °C · 65% | 14 °C · 65% |
 
-Tap the orange button to toggle the light. Hold 1.5 seconds to pin a page or resume rotation.
+**H** and **L** show today’s high and low with the highest hourly chance of precipitation. **Outside** pairs the current temperature with US AQI. On this [fixed display](https://www.waveshare.com/wiki/1.9inch_Segment_e-Paper_Module_Manual#Segment_Code_Table), a small last digit without a decimal point is part of the whole score, as in 127 above. Dashes mean unavailable.
 
-| Outside · 18.3 °C, AQI 42 | 12° tilt | USB-C |
-|:---:|:---:|:---:|
-| ![Outdoor reading](renders/outside.webp) | ![Side vents and cable](renders/side.webp) | ![Rear engraving and USB-C](renders/rear.webp) |
+Pages rotate every three minutes. Air appears once the sensor calibrates. Hold the rear button for 1.5 seconds to pin a page or resume. Tap to toggle the light.
 
 ## Assembly
 
-[STEP](enclosure/sputnik-weather.step) · [Six printable STLs](enclosure/) · [Exploded view](renders/exploded.webp) · [Pinout](https://github.com/saksham2001/Sputnik/blob/main/pcb/docs/pinout.md)
+[STEP](enclosure/sputnik-weather.step) · [Six printable STLs](enclosure/) · [Side](renders/side.webp) · [Rear](renders/rear.webp) · [Exploded view](renders/exploded.webp) · [Pinout](https://github.com/saksham2001/Sputnik/blob/main/pcb/docs/pinout.md)
 
-54 × 74 × 73 mm overall. The 9.6 mm upright takes a **headerless module up to 6.2 mm thick**, including soldered leads. Fit checked in CAD only.
+54 × 62 × 73 mm, tilted back 12°. The 9.6 mm upright takes a **headerless module up to 6.2 mm thick** including soldered leads. Fit checked in CAD only.
 
-![Sputnik on its tray, vented deck and assembled display](renders/assembly.webp)
+![Sputnik on its tray, vented deck and display](renders/assembly.webp)
 
 | Waveshare | VCC | GND | SDA | SCL | RST | BUSY |
 |---|---|---|---|---|---|---|
 | Sputnik | 3V4 | GND | SDA | SCL | RST | DC |
 
-1. Print one of each part in tough resin. Use translucent resin for the lens. Tap the 1.65 mm holes M2.
-2. Mount Sputnik with USB facing back (two M2×4). For Wi-Fi, fit a 35 × 8 mm U.FL antenna along the front wall.
-3. Screw the upright to the deck from below (two M2×6). Remove both display headers. Solder by label with thin wire (≤0.55 mm including insulation). Route power and I²C down the right slot, RST and BUSY down the left.
-4. Fit the display with its flex cable at the bottom. Use 0.2 mm double-sided tape on the inactive glass edges and bezel ledges.
-5. Bond the lens flange over D1. Drop the button into the inverted deck and close the tray (four M2×6). Use a slim, straight USB-C plug.
+1. Print one of each part in tough resin. Use optically clear resin for the lens. Tap the 1.65 mm pilots M2.
+2. Mount Sputnik with USB facing back (two M2×4). For Wi-Fi, stick a 2.4 GHz U.FL antenna (up to 30 × 8 mm) inside the front wall, left of the light.
+3. Fasten the upright from below (two M2×6). Remove both display headers and solder six leads (≤0.55 mm including insulation). Facing the screen, thread power and I²C down the right slot, RST and BUSY down the left.
+4. Seat the module with its flex cable at the bottom. Use 0.2 mm double-sided tape on the inactive glass edges and bezel ledges.
+5. Polish the light guide. Slide the round tip into the front hole and align the 45° face over D1. Attach the flat top to the deck with two small tabs of 0.2 mm tape. Keep the angled face bare and pass the wires underneath.
+6. [Solder to Sputnik](renders/wiring.webp) using the LCD RST pad beside DC. Drop the button into the inverted deck and close the tray (four M2×6). Use a slim, straight USB-C plug.
 
 ## Firmware
 
-For outdoor readings, add `firmware/Weather/WeatherLocal.h` with your 2.4 GHz network and coordinates. Omit for offline use.
+Room and Air work offline. For outdoor readings and the local forecast, add `firmware/Weather/WeatherLocal.h` with your 2.4 GHz network and coordinates.
 
 ```cpp
 constexpr char ssid[] = "Example";

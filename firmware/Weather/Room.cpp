@@ -61,9 +61,10 @@ Room readRoom() {
     const auto air = bsec.getData(BSEC_OUTPUT_IAQ);
     lastStamp = t.time_stamp;
     lastSample = now;
-    latest = {t.signal, h.sensor_id ? h.signal : NAN, air.accuracy == 3 ? air.signal : NAN};
+    const bool calibrated = air.sensor_id && air.accuracy == 3 && air.signal >= 0 && air.signal <= 500;
+    latest = {t.signal, h.sensor_id ? h.signal : NAN, calibrated ? air.signal : NAN};
 
-    if (air.accuracy == 3 && now - lastSave >= saveInterval) {
+    if (calibrated && now - lastSave >= saveInterval) {
         lastSave = now;
         haveState = bsec.getState(state);
         if (haveState) prefs.putBytes("bsec", state, sizeof(state));

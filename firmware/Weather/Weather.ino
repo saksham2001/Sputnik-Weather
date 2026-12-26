@@ -62,14 +62,14 @@ void loop() {
     const uint32_t now = millis();
     if (station.due(now, room)) {
         const Outside weather = readOutside();
-        const bool outdoor = station.nextPage(room, weather);
-        const Frame frame = outdoor ? outdoorFrame(weather.tempC, weather.aqi, fahrenheit)
-                                    : roomFrame(room.tempC, room.humidity, fahrenheit);
-        Serial.printf("Room %.1f C %.1f %% IAQ %.0f | Outside %.1f C AQI %.0f\n",
-                      room.tempC, room.humidity, room.iaq, weather.tempC, weather.aqi);
+        const Page next = station.nextPage(room, weather);
+        const Frame frame = pageFrame(next, room, weather, fahrenheit);
+        Serial.printf("Room %.1f C %.1f %% IAQ %.0f | Outside %.1f C AQI %.0f | Today %.1f to %.1f C %.0f %%\n",
+                      room.tempC, room.humidity, room.iaq, weather.tempC, weather.aqi,
+                      weather.lowC, weather.highC, weather.precipPct);
         if (station.needsWrite(frame, now)) {
             if (writePanel(frame, room.tempC, sample)) {
-                station.displayed(frame, outdoor, millis());
+                station.displayed(frame, next, millis());
             } else {
                 station.failed();
                 Serial.println("Panel write failed. Check power, SDA/SCL, RST and BUSY.");
