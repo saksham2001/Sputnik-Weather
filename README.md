@@ -17,22 +17,26 @@ Pages rotate every three minutes. Air appears once the sensor calibrates. Hold t
 
 ## Assembly
 
-[STEP](enclosure/sputnik-weather.step) · [Six printable STLs](enclosure/) · [Side](renders/side.webp) · [Rear](renders/rear.webp) · [Exploded view](renders/exploded.webp) · [Pinout](https://github.com/saksham2001/Sputnik/blob/main/pcb/docs/pinout.md)
+[STEP](enclosure/sputnik-weather.step) · [1:1 drawing](enclosure/sputnik-weather.pdf) · [Six printable STLs](enclosure/) · [Side](renders/side.webp) · [Rear](renders/rear.webp) · [Exploded view](renders/exploded.webp) · [Pinout](https://github.com/saksham2001/Sputnik/blob/main/pcb/docs/pinout.md)
 
-48 × 51 × 68 mm overall, with a 12° screen tilt. The base and upright are both 9.6 mm thick. The display without headers must be **6.2 mm or thinner**, including soldered leads. Fit checked in CAD only.
+48 × 51 × 66 mm overall. The 7.65 mm base sits behind the screen, which leans back 12°. The display housing tapers from 7.45 mm at the ribbon connector through 6.65 mm at the center to 5.55 mm at the top.
+
+**Before printing**, remove both Waveshare headers and clean the pads. Print the drawing at 100% and check its 50 mm scale. From the front glass, the limits are 3.2 mm to the back of the PCB, 4.7 mm over chips and soldered leads, and 5.5 mm at the closed ribbon connector. Fit checked in CAD only.
 
 ![Sputnik on its tray, vented deck and display](renders/assembly.webp)
 
 | Waveshare | VCC | GND | SDA | SCL | RST | BUSY |
 |---|---|---|---|---|---|---|
 | Sputnik | 3V4 | GND | SDA | SCL | RST | DC |
+| [Wire color](renders/wiring.webp) | Red | Black | Teal | Yellow | Blue | White |
 
-1. Print one of each part in tough resin. Use optically clear resin for the light guide. Tap the 1.65 mm pilots M2. Fasten the upright from inside the deck with two M2×5 pan heads.
+1. Print one of each part in tough resin. Use clear resin for the light guide. Tap the 1.65 mm holes M2. Fasten the upright from inside the deck with two M2×4 pan heads.
 2. Polish the guide and insert its round tip into the front hole. Fix its flat top to the deck with two small tabs of 0.2 mm tape. Leave the 45° face bare over D1.
-3. [Wire Sputnik](renders/wiring.webp) with six fine leads (≤0.55 mm including insulation). Use the LCD RST pad beside DC. Facing the screen, route power and I²C under the guide and up the right slot. Route RST and BUSY up the left.
+3. Wire Sputnik with six leads (≤0.45 mm including insulation). Use the LCD RST pad beside DC. Facing the screen, route power and I²C under the guide and up the right slot. Route RST and BUSY up the left.
 4. For Wi-Fi, connect a [Taoglas FXP75 U.FL antenna](https://www.taoglas.com/datasheets/FXP75.07.0045B.pdf). Loop the 45 mm cable along the left side and stick the antenna inside the front wall.
-5. Invert the deck, drop in the button and seat Sputnik with USB-C facing back. Close the tray with four M2×8 countersunk screws (90°, 3.8–4 mm heads). Two pass through the PCB. Check that the button moves freely.
-6. Remove both Waveshare headers and solder the leads. Test with a slim, straight USB-C plug. Seat the display with the flex at the bottom and use 0.2 mm double-sided tape on the inactive glass edges and bezel ledges.
+5. Invert the deck, drop in the button and seat Sputnik with USB-C facing back. Shim any play above the two PCB mounting holes (0.2 mm for a 1.6 mm board).
+6. Solder the leads flat to the Waveshare pads. Dry-fit the display with the ribbon at the bottom. Check for pinched wires and keep solder under USB-C below 0.4 mm.
+7. Close the tray with four M2×6 countersunk screws (90°, 3.8–4 mm heads). Two pass through the PCB. Test the button and display with a slim, straight USB-C plug. Secure the bezel with 0.15 mm double-sided tape on the inactive glass edges and bezel ledges.
 
 ## Firmware
 
